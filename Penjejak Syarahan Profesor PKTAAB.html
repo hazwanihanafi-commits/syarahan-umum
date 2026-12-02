@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ms"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Penjejak Syarahan Profesor PKTAAB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE: formal, tersusun, seperti fail mesyuarat AJK universiti
+   IDEA: papan semakan kertas kerja majlis — senarai bertanda, berjadual
+   PICTURE: garis masa fasa persediaan dengan kemajuan setiap fasa, di atas
+   COLOUR and TYPE: ungu USM pekat, emas sebagai aksen, putih; Schibsted Grotesk
+   LAYOUT: jalur tajuk ungu penuh, garis masa fasa, tab, jadual bertanda */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4f8,#141018);--panel:light-dark(#fff,#1f1925);--ink:light-dark(#1d1424,#efe9f3);
+--mute:light-dark(#6b5f74,#a89cb2);--line:light-dark(#e3dce9,#342a3d);
+--usm:light-dark(#4a1870,#5a2384);--usm2:light-dark(#efe6f6,#2b1f36);--gold:#e6a817;--ok:light-dark(#1f7a4d,#5fcf93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--usm);color:#fff;padding-bottom:28px}
+h1{font-size:clamp(28px,4vw,44px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
+.sub{opacity:.85;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:22px;align-items:end}
+.meta label{display:block;font-size:13px;opacity:.8}
+.meta input{font:inherit;font-size:16px;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:8px 10px;min-height:44px;color-scheme:dark}
+.big{font-size:clamp(32px,5vw,52px);font-weight:700;line-height:1;white-space:nowrap}
+.big small{font-size:15px;font-weight:500;opacity:.8;margin-left:6px}
+.save{margin-left:auto;font-size:13px;opacity:.85;align-self:center}
+.phases{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:26px}
+.ph{background:rgba(255,255,255,.1);border-radius:10px;padding:10px;cursor:pointer;border:2px solid transparent;color:#fff;font:inherit;text-align:left}
+.ph:focus-visible{outline:3px solid var(--gold)}
+.ph.now{border-color:var(--gold)}
+.ph b{display:block;font-size:13px;line-height:1.2;min-height:2.4em}
+.ph span{font-size:13px;opacity:.8;white-space:nowrap}
+.bar{height:6px;background:rgba(255,255,255,.2);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a{flex:none;padding:14px 14px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
+nav a.on{color:var(--ink);border-color:var(--usm)}
+h2{font-size:24px;margin:0 0 4px}
+.lead{color:var(--mute);margin:0 0 18px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+select,input[type=text],input[type=date],input[type=search]{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+button.btn{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--usm);background:var(--usm);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grp{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:18px;overflow:hidden}
+.grp>h3{margin:0;padding:12px 16px;font-size:17px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;background:var(--usm2)}
+.grp>h3 small{font-weight:400;color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:44px minmax(0,2.2fr) minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1.6fr) 36px;gap:10px;align-items:center;padding:8px 16px;border-top:1px solid var(--line)}
+.row.done .t{text-decoration:line-through;color:var(--mute)}
+.row.late .t::after{content:"Lewat";margin-left:8px;font-size:12px;color:#fff;background:#c8371e;border-radius:4px;padding:1px 6px;text-decoration:none;display:inline-block}
+.row input[type=text],.row select{width:100%;min-height:40px;font-size:15px}
+.chk{width:26px;height:26px;accent-color:var(--usm);cursor:pointer}
+.del{background:none;border:0;color:var(--mute);font-size:20px;cursor:pointer;min-height:36px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:0 0 12px;color:var(--mute);font-size:14px}
+.card label{font-size:13px;color:var(--mute);display:block;margin-top:8px}
+.card input{width:100%}
+.mbar{height:8px;background:var(--usm2);border-radius:4px;overflow:hidden;margin-top:12px}
+.mbar i{display:block;height:100%;background:var(--usm)}
+.mtxt{font-size:13px;color:var(--mute);margin-top:4px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute);font-weight:500;background:var(--usm2)}
+td input[type=text]{width:100%}
+.sched li{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,220px);gap:14px;padding:12px 16px;border-top:1px solid var(--line);align-items:baseline}
+.sched{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.sched li:first-child{border-top:0}
+.sched .tm{font-size:22px;font-weight:700;white-space:nowrap;color:var(--usm)}
+:root[data-theme=dark] .sched .tm{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sched .tm{color:var(--gold)}}
+.sched .aj{color:var(--mute);font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:14px;max-width:75ch}
+.empty{padding:16px;color:var(--mute)}
+.add{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--line)}
+.add input{flex:1}
+@media(max-width:900px){.phases{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ .row{grid-template-columns:36px minmax(0,1fr) 32px;padding:12px}
+ .row .f{grid-column:2/3}
+ .sched li{grid-template-columns:1fr}
+ table thead{display:none}table tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}
+ table td{border:0;padding:4px 14px}
+ .save{margin-left:0;width:100%}
+}
+@media(max-width:480px){.phases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:no-preference){.bar i,.mbar i{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>Majlis Syarahan Umum Pelantikan Profesor</h1>
+ <p class="sub">Penjejak persediaan AJK · Pusat Kanser Tun Abdullah Ahmad Badawi, USM</p>
+ <div class="meta">
+  <div><label for="ev">Tarikh majlis</label><input type="date" id="ev"></div>
+  <div><label for="prof">Profesor yang diraikan</label><input type="text" id="prof" placeholder="Nama Profesor"></div>
+  <div><label for="ven">Tempat</label><input type="text" id="ven"></div>
+  <div><div class="big" id="pct">0%</div><label>tugasan selesai</label></div>
+  <div><div class="big" id="cd">–</div><label id="cdl">hari lagi</label></div>
+  <div class="save" id="sv">Memuatkan…</div>
+ </div>
+ <div class="phases" id="phases"></div>
+</div></header>
+<nav><div class="wrap">
+ <a href="#senarai" data-v="senarai">Senarai semak</a>
+ <a href="#ajk" data-v="ajk">Jawatankuasa</a>
+ <a href="#petugas" data-v="petugas">Petugas hari majlis</a>
+ <a href="#tentatif" data-v="tentatif">Tentatif</a>
+</div></nav>
+<main class="band"><div class="wrap" id="view"></div></main>
+
+<script type="application/json" id="state">{"eventDate":"2027-02-02","prof":"Profesor Norehan Mokhtar","venue":"TBC","updated":"2026-12-02T04:15:57.659Z","tasks":[{"id":1,"ph":0,"t":"Permohonan penganjuran kepada JPSSU","a":1,"done":true,"pic":"","note":""},{"id":2,"ph":0,"t":"Penyediaan dan penyerahan manuskrip syarahan","a":5,"done":true,"pic":"","note":""},{"id":3,"ph":0,"t":"Pembentukan jawatankuasa kerja","a":1,"done":true,"pic":"","note":""},{"id":4,"ph":1,"t":"Pengesahan tempat dan tarikh majlis","a":1,"done":false,"pic":"","note":""},{"id":5,"ph":1,"t":"Penyediaan bajet","a":2,"done":false,"pic":"","note":""},{"id":6,"ph":1,"t":"Pemantauan proses penerbitan buku","a":5,"done":false,"pic":"","note":""},{"id":7,"ph":1,"t":"Penyelarasan kehadiran VIP","a":3,"done":false,"pic":"","note":""},{"id":8,"ph":2,"t":"Penyediaan poster dan montaj","a":7,"done":false,"pic":"","note":""},{"id":9,"ph":2,"t":"Penyediaan tentatif dan teks ucapan","a":6,"done":false,"pic":"","note":""},{"id":10,"ph":2,"t":"Penyelarasan jubah, jamuan dan pameran","a":9,"done":false,"pic":"","note":""},{"id":11,"ph":3,"t":"Edaran jemputan rasmi","a":4,"done":false,"pic":"","note":""},{"id":12,"ph":3,"t":"Pengesahan kehadiran tetamu","a":4,"done":false,"pic":"","note":""},{"id":13,"ph":3,"t":"Penyediaan pelan tempat duduk","a":3,"done":false,"pic":"","note":""},{"id":14,"ph":4,"t":"Semakan skrip pengacara dan pemidato","a":6,"done":false,"pic":"","note":""},{"id":15,"ph":4,"t":"Pengesahan jumlah tetamu dan jamuan","a":10,"done":false,"pic":"","note":""},{"id":16,"ph":4,"t":"Semakan slaid Profesor","a":7,"done":false,"pic":"","note":""},{"id":17,"ph":4,"t":"Taklimat semua AJK","a":0,"done":false,"pic":"","note":""},{"id":18,"ph":5,"t":"Raptai penuh","a":3,"done":false,"pic":"","note":""},{"id":19,"ph":5,"t":"Persiapan pentas dan dewan","a":8,"done":false,"pic":"","note":""},{"id":20,"ph":5,"t":"Ujian audio dan multimedia","a":8,"done":false,"pic":"","note":""},{"id":21,"ph":5,"t":"Semakan jubah dan cenderamata","a":9,"done":false,"pic":"","note":""},{"id":22,"ph":6,"t":"Taklimat akhir petugas","a":3,"done":false,"pic":"","note":""},{"id":23,"ph":6,"t":"Pelaksanaan majlis","a":0,"done":false,"pic":"","note":""},{"id":24,"ph":6,"t":"Fotografi dan dokumentasi","a":7,"done":false,"pic":"","note":""},{"id":25,"ph":7,"t":"Pemulangan jubah dan peralatan","a":9,"done":false,"pic":"","note":""},{"id":26,"ph":7,"t":"Penyelesaian kewangan","a":2,"done":false,"pic":"","note":""},{"id":27,"ph":7,"t":"Penyediaan laporan program","a":1,"done":false,"pic":"","note":""}],"ajk":[{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""},{"k":"","m":""}],"pet":[{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false},{"n":"","s":false}]}</script>
+
+<script>
+{
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/^<html([^>]*?) data-theme="[^"]*"/,'<html$1');
+let S=JSON.parse(document.getElementById('state').textContent);
+const PH=[['6 bulan sebelum',180],['3 bulan sebelum',90],['1 bulan sebelum',30],['2 minggu sebelum',14],['1 minggu sebelum',7],['1 hari sebelum',1],['Hari majlis',0],['Selepas majlis',-7]];
+const AJK=[['Pengerusi','Mempengerusikan mesyuarat, meluluskan perancangan, memantau keseluruhan persediaan dan membuat keputusan pelaksanaan majlis.'],
+['Penyelaras dan Urus Setia','Kertas kerja, permohonan JPSSU, surat pelantikan AJK, minit mesyuarat, jadual kerja, tempahan tempat dan laporan program.'],
+['Kewangan dan Perolehan','Anggaran perbelanjaan, pembelian, tempahan perkhidmatan, tuntutan dan laporan kewangan.'],
+['Protokol dan Pengurusan Majlis','Tentatif, pelan tempat duduk VIP, perarakan, pegawai pengiring, raptai, pengurusan pentas. Berhubung dengan MPRC.'],
+['Jemputan, Pendaftaran dan Sambutan','Senarai dan kad jemputan, RSVP, kaunter pendaftaran, edaran buku syarahan, penyambut tetamu, kehadiran staf dan pelajar.'],
+['Buku Syarahan dan Pemidato','Manuskrip, biodata, sinopsis, gambar rasmi Profesor; penerbitan dengan BAA dan Penerbit USM; teks pengenalan untuk pemidato.'],
+['Pengacaraan dan Teks Ucapan','Skrip pengacara, teks ucapan Pengarah dan VIP, pembaca doa, ketepatan salutasi dan gelaran.'],
+['Publisiti, Multimedia dan Dokumentasi','Poster, kad jemputan digital, buku program, montaj, paparan skrin, media sosial, fotografi dan videografi.'],
+['Persiapan Tempat dan Teknikal','Susun atur dewan, pentas, rostrum, backdrop, perabot, bilik menunggu VIP, mikrofon, projektor, pencahayaan, komputer.'],
+['Jubah Akademik dan Cenderamata','Pinjaman dan pemakaian jubah serta topi akademik, cenderamata, dulang penyampaian, pemulangan jubah.'],
+['Jamuan dan Hospitaliti','Menu, bilangan tetamu, ruang jamuan VIP, katering, minuman Profesor, keperluan makanan khas.'],
+['Pameran Penyelidikan dan Penerbitan','Pameran perjalanan akademik, hasil penyelidikan, buku, penerbitan, inovasi, anugerah dan pencapaian Profesor.']];
+const PET=[['Floor Manager','Mengawal keseluruhan perjalanan majlis mengikut tentatif.'],['Stage Manager','Mengurus pergerakan Profesor dan VIP naik serta turun pentas.'],['Timekeeper','Memantau tempoh ucapan dan syarahan.'],['Pemidato','Memperkenalkan Profesor melalui biodata dan pencapaian akademik.'],['Pengacara Majlis','Mengendalikan majlis berdasarkan skrip yang diluluskan.'],['Pembaca Doa','Mengetuai bacaan doa.'],['Liaison Officer Profesor','Mendampingi Profesor sepanjang majlis.'],['Liaison Officer VIP','Menyambut dan mengiringi tetamu kehormat.'],['Usher','Mengiringi tetamu ke tempat duduk.'],['Petugas Jubah','Membantu pemakaian jubah dan topi akademik.'],['Petugas Multimedia','Mengendalikan montaj, slaid syarahan dan paparan skrin.'],['Petugas Audio','Memastikan mikrofon dan sistem audio berfungsi.'],['Petugas Cenderamata','Menyediakan dan membawa cenderamata semasa penyampaian.'],['Jurugambar','Merakam acara dan mengurus sesi fotografi rasmi.'],['Petugas Pendaftaran','Merekod kehadiran dan mengedarkan buku syarahan.']];
+const TEN=[['8.30 pg','Pendaftaran dan ketibaan tetamu','Pendaftaran dan Sambutan'],['8.45 pg','Ketibaan Profesor yang diraikan dan ahli keluarga','Sambutan dan Hospitaliti'],['9.00 pg','Ketibaan tetamu kehormat','Protokol'],['9.05 pg','Perarakan masuk Profesor dan tetamu kehormat (jika dipersetujui)','Protokol dan Jubah'],['9.10 pg','Nyanyian lagu Negaraku dan lagu USM','Pengacara dan Teknikal'],['9.15 pg','Bacaan doa','Pengacara Majlis'],['9.20 pg','Ucapan aluan Pengarah PKTAAB','Pengurusan Majlis'],['9.30 pg','Ucapan Naib Canselor / Timbalan Naib Canselor','Protokol'],['9.40 pg','Pengenalan dan pembacaan biodata Profesor oleh Pemidato','Pemidato'],['9.50 pg','Tayangan montaj Profesor','Multimedia'],['10.00 pg','Syarahan Umum Pelantikan Profesor','Profesor yang diraikan'],['10.50 pg','Penyampaian cenderamata','Protokol dan Cenderamata'],['11.00 pg','Sesi fotografi rasmi','Dokumentasi'],['11.10 pg','Lawatan ke pameran penyelidikan dan penerbitan (jika ada)','Pameran'],['11.20 pg','Jamuan','Jamuan dan Hospitaliti'],['12.00 tgh','Majlis bersurai','Semua AJK']];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY=864e5;
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const evD=()=>S.eventDate?new Date(S.eventDate+'T00:00:00'):null;
+const due=ph=>{const e=evD();return e?new Date(e-PH[ph][1]*DAY):null};
+const fmt=d=>d?d.toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'Tetapkan tarikh';
+let filt={a:'',s:'',q:''};
+let art=null,canSave=true,timer=null;
+
+function header(){
+ $('#ev').value=S.eventDate;$('#prof').value=S.prof;$('#ven').value=S.venue;
+ const done=S.tasks.filter(t=>t.done).length;
+ $('#pct').innerHTML=Math.round(done/Math.max(1,S.tasks.length)*100)+'%<small>'+done+'/'+S.tasks.length+'</small>';
+ const e=evD();
+ if(e){const n=Math.round((e-today())/DAY);$('#cd').textContent=Math.abs(n);$('#cdl').textContent=n>0?'hari lagi':n===0?'hari ini':'hari lalu';}
+ else{$('#cd').textContent='–';$('#cdl').textContent='tetapkan tarikh';}
+ const cur=curPhase();
+ $('#phases').innerHTML=PH.map((p,i)=>{const ts=S.tasks.filter(t=>t.ph===i),d=ts.filter(t=>t.done).length,pc=ts.length?d/ts.length*100:0;
+  return `<button class="ph${i===cur?' now':''}" data-ph="${i}"><b>${p[0]}</b><span>${esc(e?fmt(due(i)):'')}${e?' · ':''}${d}/${ts.length}</span><div class="bar"><i style="width:${pc}%"></i></div></button>`}).join('');
+}
+function curPhase(){const e=evD();if(!e)return -1;const t=today();let c=0;PH.forEach((p,i)=>{if(due(i)<=t||i===0)c=i});
+ for(let i=0;i<PH.length;i++){if(due(i)>=t)return i}return PH.length-1}
+function isLate(t){const d=due(t.ph);return !t.done&&d&&d<today()}
+
+function vSenarai(){
+ const ajkOpt=AJK.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join('');
+ let h=`<h2>Senarai semak persediaan</h2><p class="lead">Tandakan tugasan yang selesai, tetapkan AJK dan pegawai bertanggungjawab (PIC). Tarikh sasaran dikira daripada tarikh majlis.</p>
+ <div class="tools"><input type="search" id="fq" placeholder="Cari tugasan" value="${esc(filt.q)}" aria-label="Cari">
+ <select id="fa" aria-label="Tapis AJK"><option value="">Semua AJK</option>${ajkOpt}</select>
+ <select id="fs" aria-label="Tapis status"><option value="">Semua status</option><option value="o">Belum selesai</option><option value="d">Selesai</option><option value="l">Lewat</option></select></div>`;
+ PH.forEach((p,i)=>{
+  const ts=S.tasks.filter(t=>t.ph===i&&(filt.a===''||t.a==filt.a)&&(filt.s===''||(filt.s==='d'?t.done:filt.s==='o'?!t.done:isLate(t)))&&(!filt.q||t.t.toLowerCase().includes(filt.q.toLowerCase())));
+  if(!ts.length&&(filt.a!==''||filt.s||filt.q))return;
+  const all=S.tasks.filter(t=>t.ph===i);
+  h+=`<section class="grp"><h3>${p[0]} <small>Sasaran: ${esc(fmt(due(i)))} · ${all.filter(t=>t.done).length}/${all.length} selesai</small></h3>`;
+  h+=ts.map(t=>`<div class="row${t.done?' done':''}${isLate(t)?' late':''}" data-id="${t.id}">
+   <input type="checkbox" class="chk" data-k="done" ${t.done?'checked':''} aria-label="Selesai">
+   <div class="t">${esc(t.t)}</div>
+   <select class="f" data-k="a" aria-label="AJK">${AJK.map((a,j)=>`<option value="${j}"${t.a===j?' selected':''}>${a[0]}</option>`).join('')}</select>
+   <input type="text" class="f" data-k="pic" value="${esc(t.pic)}" placeholder="PIC" aria-label="PIC">
+   <input type="text" class="f" data-k="note" value="${esc(t.note)}" placeholder="Catatan" aria-label="Catatan">
+   <button class="del" data-del="${t.id}" aria-label="Padam tugasan" title="Padam">×</button></div>`).join('')||'<div class="empty">Tiada tugasan.</div>';
+  h+=`<form class="add" data-ph="${i}"><input type="text" placeholder="Tambah tugasan untuk fasa ini" aria-label="Tugasan baharu"><button class="btn ghost">Tambah</button></form></section>`;
+ });
+ $('#view').innerHTML=h;$('#fa').value=filt.a;$('#fs').value=filt.s;
+}
+function vAjk(){
+ $('#view').innerHTML=`<h2>Jawatankuasa kerja</h2><p class="lead">12 jawatankuasa. Isikan ketua dan ahli; kemajuan dikira daripada tugasan senarai semak yang diberikan kepada setiap AJK. Jabatan Keselamatan boleh dilibatkan sebagai jawatankuasa sokongan (parkir, trafik, keselamatan VIP).</p><div class="cards">`+
+ AJK.map((a,i)=>{const ts=S.tasks.filter(t=>t.a===i),d=ts.filter(t=>t.done).length,l=ts.filter(isLate).length;
+  return `<div class="card" data-i="${i}"><h3>${i+1}. ${a[0]}</h3><p>${a[1]}</p>
+  <label for="k${i}">Ketua</label><input type="text" id="k${i}" data-k="k" value="${esc(S.ajk[i].k)}">
+  <label for="m${i}">Ahli</label><input type="text" id="m${i}" data-k="m" value="${esc(S.ajk[i].m)}">
+  <div class="mbar"><i style="width:${ts.length?d/ts.length*100:0}%"></i></div>
+  <div class="mtxt">${ts.length?`${d}/${ts.length} tugasan selesai${l?` · ${l} lewat`:''}`:'Tiada tugasan senarai semak'}</div></div>`}).join('')+'</div>';
+}
+function vPet(){
+ const n=S.pet.filter(p=>p.n.trim()).length,s=S.pet.filter(p=>p.s).length;
+ $('#view').innerHTML=`<h2>Petugas hari majlis</h2><p class="lead">${n}/${PET.length} peranan telah diisi · ${s} disahkan.</p>
+ <table><thead><tr><th>Peranan</th><th>Tanggungjawab</th><th>Nama petugas</th><th>Disahkan</th></tr></thead><tbody>`+
+ PET.map((p,i)=>`<tr data-i="${i}"><td><b>${p[0]}</b></td><td>${p[1]}</td><td><input type="text" data-k="n" value="${esc(S.pet[i].n)}" aria-label="Nama ${p[0]}"></td><td><input type="checkbox" class="chk" data-k="s" ${S.pet[i].s?'checked':''} aria-label="Disahkan"></td></tr>`).join('')+
+ `</tbody></table><p class="note">Pemidato dan pengacara majlis ialah dua peranan berbeza. Mengikut prosedur USM 2025, pemidato ialah Dekan atau Timbalan Naib Canselor; pelantikan Pengarah PKTAAB sebagai pemidato perlu diselaraskan dengan BAA USM.</p>`;
+}
+function vTen(){
+ $('#view').innerHTML=`<h2>Tentatif cadangan</h2><p class="lead">${esc(S.venue)}${S.eventDate?' · '+esc(fmt(evD())):''}</p><ol class="sched">`+
+ TEN.map(r=>`<li><span class="tm">${r[0]}</span><span>${r[1]}</span><span class="aj">${r[2]}</span></li>`).join('')+
+ `</ol><p class="note">Tentatif untuk seorang profesor (prosedur USM membenarkan maksimum dua profesor dalam satu majlis). Montaj dan syarahan diperuntukkan 60 minit. Susunan ucapan, perarakan, lagu dan penyampaian cenderamata perlu disahkan bersama MPRC.</p>`;
+}
+const VIEWS={senarai:vSenarai,ajk:vAjk,petugas:vPet,tentatif:vTen};
+function render(){const v=VIEWS[location.hash.slice(1)]?location.hash.slice(1):'senarai';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));header();VIEWS[v]();}
+
+function status(t){$('#sv').textContent=t}
+function save(){
+ if(!canSave){status('Tidak boleh disimpan (paparan baca sahaja)');return}
+ status('Menyimpan…');clearTimeout(timer);
+ timer=setTimeout(async()=>{
+  if(!art){status('Simpanan tidak tersedia di paparan ini');return}
+  S.updated=new Date().toISOString();
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const html=SRC.replace(/(<script type="application\/json" id="state">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  try{await art.publish(html);status('Disimpan')}
+  catch(e){const c=String(e&&(e.code||e.message||e));
+   if(/not_granted|not_writer/.test(c)){canSave=false;status('Paparan baca sahaja')}
+   else if(/conflict/.test(c)){status('Dikemas kini oleh orang lain — memuat semula')}
+   else status('Gagal menyimpan, cuba lagi')}
+ },1200);
+}
+function upd(fn){fn();render();save()}
+
+document.addEventListener('change',e=>{
+ const el=e.target,k=el.dataset.k;
+ if(el.id==='ev')return upd(()=>S.eventDate=el.value);
+ if(el.id==='prof')return upd(()=>S.prof=el.value.trim());
+ if(el.id==='ven')return upd(()=>S.venue=el.value.trim());
+ if(el.id==='fa'){filt.a=el.value;return render()}
+ if(el.id==='fs'){filt.s=el.value;return render()}
+ const row=el.closest('.row');
+ if(row&&k){const t=S.tasks.find(x=>x.id==row.dataset.id);return upd(()=>t[k]=k==='done'?el.checked:k==='a'?+el.value:el.value.trim())}
+ const card=el.closest('.card');if(card&&k)return upd(()=>S.ajk[card.dataset.i][k]=el.value.trim());
+ const tr=el.closest('tr[data-i]');if(tr&&k)return upd(()=>S.pet[tr.dataset.i][k]=k==='s'?el.checked:el.value.trim());
+});
+document.addEventListener('input',e=>{if(e.target.id==='fq'){filt.q=e.target.value;const p=e.target.selectionStart;render();const q=$('#fq');q.focus();q.setSelectionRange(p,p)}});
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');
+ if(d){const t=S.tasks.find(x=>x.id==d.dataset.del);
+  if(d.dataset.sure){upd(()=>S.tasks=S.tasks.filter(x=>x!==t))}
+  else{d.dataset.sure=1;d.textContent='Padam?';d.style.fontSize='13px';setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent='×';d.style.fontSize=''}},3000)}
+  return}
+ const p=e.target.closest('.ph');
+ if(p){location.hash='senarai';filt={a:'',s:'',q:''};render();const g=document.querySelectorAll('.grp')[p.dataset.ph];g&&g.scrollIntoView({behavior:'smooth',block:'start'})}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('form.add');if(!f)return;e.preventDefault();
+ const v=f.querySelector('input').value.trim();if(!v)return;const ph=+f.dataset.ph;
+ const def={0:1,1:1,2:6,3:4,4:6,5:3,6:3,7:1}[ph];
+ upd(()=>S.tasks.push({id:Math.max(0,...S.tasks.map(t=>t.id))+1,ph,t:v,a:def,done:false,pic:'',note:''}));
+ const fs=document.querySelectorAll('form.add')[ph];fs&&fs.querySelector('input').focus()});
+window.addEventListener('hashchange',render);
+render();
+status(S.updated?'Kemas kini terakhir: '+new Date(S.updated).toLocaleString('ms-MY',{dateStyle:'medium',timeStyle:'short'}):'Belum disimpan');
+(async()=>{try{art=window.claude&&await window.claude.use('artifact')}catch(e){art=null}
+ if(!art&&!S.updated)status('Perubahan tidak akan disimpan di paparan ini')})();
+}
+</script></body></html>
